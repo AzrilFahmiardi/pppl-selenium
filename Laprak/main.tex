@@ -1,0 +1,218 @@
+\documentclass[a4paper,oneside,11pt]{book}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[indonesian]{babel}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{titling}
+\usepackage{tocloft}
+\usepackage{indentfirst}
+\usepackage{titlesec}
+
+\geometry{left=3cm, right=2cm, top=2cm, bottom=2cm}
+\onehalfspacing
+
+\titleformat{\chapter}[hang]
+  {\normalfont\huge\bfseries\centering}{\chaptertitlename\ \thechapter.}{1em}{}
+
+\renewcommand{\cftchappresnum}{Bab\ }
+\renewcommand{\cftchapaftersnum}{.}
+\setlength{\cftchapnumwidth}{4em}
+
+\lstset{
+    language=Java,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    commentstyle=\color{gray},
+    stringstyle=\color{teal},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    frame=single,
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4,
+    xleftmargin=1cm,
+    xrightmargin=1cm
+}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=cyan,
+    citecolor=red
+}
+
+\title{Laporan Praktikum \\ Pengujian Perangkat Lunak\\
+Pertemuan 8\\
+Otomatisasi Pengujian Login dengan Selenium}
+\author{Nama Mahasiswa: Azril Fahmiardi\\NIM: 24/540076/SV/24768}
+
+\begin{document}
+
+\begin{titlingpage}
+\begin{center}
+
+\vspace{3cm}
+\begin{Large}
+\textbf{\thetitle} \\
+\end{Large}
+\vspace{1.5cm}
+
+\includegraphics[height=7cm]{lambang ugm.png}\\
+\begin{large}
+\vspace{1.5cm}
+\theauthor\\
+Kelas: A2 \\
+\end{large}
+\begin{large}
+Dosen Pengampu: Divi Galih Prasetyo Putri, S.Kom., M.Kom., Ph.D.\\
+\end{large}
+
+\vspace{1.5cm}
+\begin{Large}
+\textbf{Sekolah Vokasi}\\
+\textbf{Universitas Gadjah Mada}\\
+\textbf{Yogyakarta}\\
+\textbf{2026}\\
+\end{Large}
+
+\end{center}
+\end{titlingpage}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Laporan Praktikum}
+\fancyhead[R]{Pengujian Perangkat Lunak}
+\fancyfoot[C]{\thepage}
+
+\tableofcontents
+\newpage
+
+\chapter{Pendahuluan}
+
+\section{Latar Belakang}
+Pengujian antarmuka web secara manual cukup memakan waktu, apalagi kalau skenario yang diuji berulang dari build ke build. Di titik ini, otomatisasi jadi penting karena langkah yang sama bisa dijalankan konsisten, lebih cepat, dan hasilnya bisa langsung dilihat apakah fitur masih aman atau ada regresi.
+
+Pada pertemuan 8, praktikum difokuskan ke penggunaan Selenium untuk menguji fitur login pada website \url{https://www.saucedemo.com/}. Fitur login dipilih karena merupakan gerbang utama sebelum user mengakses halaman aplikasi. Kalau validasi login bermasalah, dampaknya langsung terasa ke fitur lain.
+
+\section{Tujuan}
+Tujuan praktikum ini adalah:
+\begin{enumerate}
+    \item menyiapkan project Java Maven agar siap menjalankan automated UI test dengan Selenium,
+    \item membuat test case login positif dan negatif berdasarkan skenario kebutuhan dasar login,
+    \item mengeksekusi test secara otomatis dan mendokumentasikan hasil pass/fail,
+    \item menyusun laporan implementasi pengujian Selenium secara terstruktur.
+\end{enumerate}
+
+\chapter{Landasan Teori}
+
+\section{Selenium WebDriver}
+Selenium WebDriver adalah library untuk mengotomatisasi interaksi browser, misalnya membuka URL, mengisi form, menekan tombol, dan membaca elemen pada halaman. Pada praktikum ini, Selenium dipakai untuk mensimulasikan perilaku user saat melakukan login.
+
+\section{Automated UI Testing}
+Automated UI testing digunakan untuk memverifikasi alur antarmuka yang sering diulang. Dibanding pengujian manual, pendekatan ini lebih stabil untuk regresi karena langkah uji sudah ditulis dalam kode dan bisa dijalankan kapan saja.
+
+\section{Kasus Uji Positif dan Negatif}
+\textbf{Kasus uji positif} memastikan sistem berjalan sesuai harapan saat input valid.\\
+\textbf{Kasus uji negatif} memastikan sistem memberikan respons yang benar saat input tidak valid.\\
+Keduanya sama penting: positif untuk memastikan fungsi utama berjalan, negatif untuk memastikan validasi dan error handling tidak bocor.
+
+\chapter{Implementasi}
+
+\section{Lingkungan dan Setup Project}
+Implementasi dilakukan pada project Maven dengan penambahan dependency Selenium, JUnit 5, dan WebDriverManager di file \texttt{pom.xml}. Struktur pengujian ditempatkan pada:
+\begin{itemize}
+    \item \texttt{src/test/java/org/example/SauceDemoLoginTest.java}
+\end{itemize}
+
+Gambar \ref{fig:setup-login-page} adalah untuk tampilan halaman login sebelum pengujian dijalankan.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{\detokenize{source/placeholder-01-halaman-login-awal.png}}
+    \caption{Tampilan awal halaman login Saucedemo}
+    \label{fig:setup-login-page}
+\end{figure}
+
+Gambar \ref{fig:setup-driver-code} untuk potongan kode setup WebDriver dan inisialisasi test.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{\detokenize{source/placeholder-02-setup-webdriver.png}}
+    \caption{Potongan kode setup WebDriver}
+    \label{fig:setup-driver-code}
+\end{figure}
+
+\section{Desain Kasus Uji Login}
+Dua test case yang diimplementasikan pada praktikum ini dirangkum pada Tabel \ref{tab:testcase-login}.
+
+\begin{table}[H]
+\centering
+\caption{Ringkasan Test Case Login Saucedemo}
+\label{tab:testcase-login}
+\begin{tabular}{|l|p{8.5cm}|l|}
+\hline
+\textbf{Test Case ID} & \textbf{Deskripsi} & \textbf{Tipe} \\ \hline
+TC-LOGIN-01 & User login menggunakan username dan password valid, lalu berhasil masuk ke halaman inventory & Positif \\ \hline
+TC-LOGIN-02 & User login menggunakan password tidak valid dan sistem menampilkan error login & Negatif \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Implementasi Script Selenium}
+Kelas pengujian dibuat dengan dua method test:
+\begin{enumerate}
+    \item \texttt{loginBerhasilDenganKredensialValid()} untuk memverifikasi redirect ke \texttt{inventory.html} dan judul halaman \texttt{Products}.
+    \item \texttt{loginGagalDenganKredensialTidakValid()} untuk memverifikasi pesan error login muncul sesuai teks yang diharapkan.
+\end{enumerate}
+
+Gambar \ref{fig:test-positif-code} adalah potongan kode skenario login positif.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{\detokenize{source/placeholder-03-kode-test-login-positif.png}}
+    \caption{Kode test case login positif}
+    \label{fig:test-positif-code}
+\end{figure}
+
+Gambar \ref{fig:test-negatif-code} adalah potongan kode skenario login negatif.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{\detokenize{source/placeholder-04-kode-test-login-negatif.png}}
+    \caption{Kode test case login negatif}
+    \label{fig:test-negatif-code}
+\end{figure}
+
+\section{Hasil Eksekusi Pengujian}
+Pengujian dijalankan menggunakan Maven test runner pada project yang sama. Ringkasan hasil eksekusi ditunjukkan pada Tabel \ref{tab:hasil-eksekusi-login}.
+
+\begin{table}[H]
+\centering
+\caption{Hasil Eksekusi Automated Test Login}
+\label{tab:hasil-eksekusi-login}
+\begin{tabular}{|l|p{7cm}|l|}
+\hline
+\textbf{Test Case ID} & \textbf{Hasil Aktual} & \textbf{Status} \\ \hline
+TC-LOGIN-01 & Login berhasil, user berpindah ke halaman inventory, judul halaman sesuai & Pass \\ \hline
+TC-LOGIN-02 & Login ditolak ketika password salah, pesan error tampil sesuai & Pass \\ \hline
+\end{tabular}
+\end{table}
+
+Gambar \ref{fig:hasil-run} menunjukkan hasil eksekusi test yang menampilkan kedua skenario login berjalan dengan status lulus.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{\detokenize{source/hasil-eksekusi-login.png}}
+    \caption{Hasil eksekusi test login (2 skenario pass)}
+    \label{fig:hasil-run}
+\end{figure}
+
+\chapter{Kesimpulan}
+
+Praktikum pertemuan 8 berhasil mengimplementasikan otomatisasi pengujian login menggunakan Selenium pada website Saucedemo. Dari implementasi yang dilakukan, dua hal utama berhasil dibuktikan: alur login valid berjalan dengan benar, dan validasi login invalid juga memberikan respons error sesuai harapan.
+
+Selain itu, penggunaan Selenium pada skenario sederhana seperti login sudah cukup menunjukkan manfaat otomatisasi: pengujian lebih cepat diulang, langkah uji konsisten, dan hasil pass/fail lebih mudah ditelusuri. Pendekatan ini bisa dilanjutkan ke fitur lain agar cakupan regression test proyek semakin kuat.
+
+\end{document}
